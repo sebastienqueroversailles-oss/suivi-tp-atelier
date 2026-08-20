@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapports & Bilans - Plateau Pédagogique</title>
+  <!-- Correction du chemin vers le dossier assets -->
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <h1>Rapports d'Audit & Bilans</h1>
+    <nav>
+      <a href="index.html">Accueil</a>
+      <a href="report.html" class="active">Rapports</a>
+      <a href="config.html">Configuration</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Génération du rapport</h2>
+      <div class="actions-bar">
+        <button id="btn-print" class="btn" onclick="window.print()">Imprimer / Exporter en PDF</button>
+        <button id="btn-reset" class="btn btn-danger" style="background:#dc2626;">Réinitialiser les compteurs journaliers</button>
+      </div>
+
+      <div id="report-content" class="report-preview" style="margin-top: 20px;">
+        <h3>Synthèse des activités TP</h3>
+        <p>Sélectionnez une session ou un fichier d'évaluation pour charger les résultats des élèves.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Correction du chemin vers le dossier assets -->
+  <script src="assets/script.js"></script>
+</body>
+</html>
