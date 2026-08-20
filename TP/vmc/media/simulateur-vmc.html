@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulateur Aéraulique VMC</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 10px;
+    }
+    .canvas-container {
+      position: relative;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    canvas { display: block; }
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      gap: 15px;
+      background: #1e293b;
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+    }
+    .stat-item {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .stat-value {
+      font-weight: bold;
+      color: #38bdf8;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="canvas-container">
+    <canvas id="vmcCanvas" width="480" height="300"></canvas>
+  </div>
+
+  <div class="controls">
+    <div class="stat-item">Cuisine : <span id="valCuisine" class="stat-value">0</span> m³/h</div>
+    <div class="stat-item">SDB : <span id="valSdb" class="stat-value">0</span> m³/h</div>
+    <div class="stat-item">WC : <span id="valWc" class="stat-value">0</span> m³/h</div>
+    <div class="stat-item">Total : <span id="valTotal" class="stat-value">0</span> m³/h</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('vmcCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Récupération des données saisies dans le TP
+    const rawData = localStorage.getItem('vmc_mesures');
+    const vmcData = rawData ? JSON.parse(rawData) : { cuisine: 105, sdb: 30, wc: 15, total: 150 };
+
+    document.getElementById('valCuisine').innerText = vmcData.cuisine;
+    document.getElementById('valSdb').innerText = vmcData.sdb;
+    document.getElementById('valWc').innerText = vmcData.wc;
+    document.getElementById('valTotal').innerText = vmcData.total;
+
+    // Configuration des particules
+    const particles = [];
+    const numParticles = 60;
+
+    class Particle {
+      constructor(type) {
+        this.reset(type);
+      }
+
+      reset(type) {
+        this.type = type; // 'cuisine', 'sdb', 'wc'
+        this.progress = 0;
+        
+        // Vitesse basée sur le débit de la pièce
+        let speedFactor = 0.005;
+        if (type === 'cuisine') speedFactor *= (vmcData.cuisine / 50);
+        else if (type === 'sdb') speedFactor *= (vmcData.sdb / 20);
+        else if (type === 'wc') speedFactor *= (vmcData.wc / 10);
+
+        this.speed = Math.max(0.002, speedFactor);
+
+        // Chemins (X, Y)
+        if (type === 'cuisine') {
+          this.path = [ {x: 60, y: 220}, {x: 60, y: 120}, {x: 240, y: 120} ];
+          this.color = '#38bdf8'; // Bleu
+        } else if (type === 'sdb') {
+          this.path = [ {x: 160, y: 220}, {x: 160, y: 140}, {x: 240, y: 140} ];
+          this.color = '#818cf8'; // Violet/Bleu
+        } else if (type === 'wc') {
+          this.path = [ {x: 360, y: 220}, {x: 360, y: 160}, {x: 240, y: 160} ];
+          this.color = '#f43f5e'; // Rouge/Rose
+        }
+      }
+
+      update() {
+        this.progress += this.speed;
+        if (this.progress >= 1) {
+          this.progress = 0;
+        }
+      }
+
+      draw() {
+        let p1, p2;
+        if (this.progress < 0.5) {
+          p1 = this.path[0];
+          p2 = this.path[1];
+          var subProgress = this.progress * 2;
+        } else {
+          p1 = this.path[1];
+          p2 = this.path[2];
+          var subProgress = (this.progress - 0.5) * 2;
+        }
+
+        const x = p1.x + (p2.x - p1.x) * subProgress;
+        const y = p1.y + (p2.y - p1.y) * subProgress;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    // Initialisation du pool de particules
+    for (let i = 0; i < numParticles; i++) {
+      let type = 'cuisine';
+      if (i % 3 === 1) type = 'sdb';
+      if (i % 3 === 2) type = 'wc';
+      const p = new Particle(type);
+      p.progress = Math.random(); // Décalage de départ
+      particles.push(p);
+    }
+
+    let fanAngle = 0;
+
+    function drawSystem() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // --- Dessin des Gaines ---
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = '#334155';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Gaine Cuisine
+      ctx.beginPath();
+      ctx.moveTo(60, 220); ctx.lineTo(60, 120); ctx.lineTo(240, 120);
+      ctx.stroke();
+
+      // Gaine SDB
+      ctx.beginPath();
+      ctx.moveTo(160, 220); ctx.lineTo(160, 140); ctx.lineTo(240, 140);
+      ctx.stroke();
+
+      // Gaine WC
+      ctx.beginPath();
+      ctx.moveTo(360, 220); ctx.lineTo(360, 160); ctx.lineTo(240, 160);
+      ctx.stroke();
+
+      // Gaine Extérieur (Rejet)
+      ctx.beginPath();
+      ctx.moveTo(240, 80); ctx.lineTo(240, 30);
+      ctx.stroke();
+
+      // --- Bouches d'aspiration ---
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(45, 215, 30, 10);
+      ctx.fillRect(145, 215, 30, 10);
+      ctx.fillRect(345, 215, 30, 10);
+
+      // Label Pièces
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('🍳 Cuisine', 60, 245);
+      ctx.fillText('🚿 SDB', 160, 245);
+      ctx.fillText('🚽 WC', 360, 245);
+
+      // --- Caisson VMC ---
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.fillRect(210, 80, 60, 80);
+      ctx.strokeRect(210, 80, 60, 80);
+
+      // --- Turbine / Ventilateur ---
+      ctx.save();
+      ctx.translate(240, 120);
+      fanAngle += (vmcData.total / 150) * 0.15; // Vitesse de rotation dépendante du débit total
+      ctx.rotate(fanAngle);
+
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 18);
+        ctx.stroke();
+        ctx.rotate(Math.PI / 2);
+      }
+      ctx.restore();
+
+      // --- Animation des Flux (Particules) ---
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+
+      requestAnimationFrame(drawSystem);
+    }
+
+    drawSystem();
+  </script>
+</body>
+</html>

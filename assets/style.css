@@ -1,0 +1,174 @@
+/* Style global de l'application TP */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #0f172a;
+  color: #f8fafc;
+  line-height: 1.6;
+  padding-bottom: 40px;
+}
+
+header {
+  background: #1e293b;
+  border-bottom: 2px solid #38bdf8;
+  padding: 15px 20px;
+  text-align: center;
+}
+
+header h1 {
+  color: #38bdf8;
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #94a3b8;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+nav a:hover, nav a.active {
+  color: #ffffff;
+  background: #0284c7;
+}
+
+.container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+.card h2 {
+  color: #38bdf8;
+  font-size: 1.2rem;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 8px;
+}
+
+.card h3 {
+  color: #f1f5f9;
+  font-size: 1rem;
+  margin: 15px 0 10px 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.form-group input, .form-group textarea, .form-group select {
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.info-box {
+  background: #0f172a;
+  border-left: 4px solid #0284c7;
+  padding: 10px 15px;
+  margin-bottom: 15px;
+  border-radius: 0 4px 4px 0;
+}
+
+.eval-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.eval-table th, .eval-table td {
+  border: 1px solid #334155;
+  padding: 10px;
+  text-align: left;
+}
+
+.eval-table th {
+  background: #0f172a;
+  color: #38bdf8;
+}
+
+.input-text {
+  width: 100%;
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  padding: 6px;
+  border-radius: 4px;
+}
+
+.actions-bar {
+  display: flex;
+  gap: 15px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.btn {
+  background: #0284c7;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn:hover {
+  background: #0369a1;
+}
+
+/* Print Style */
+@media print {
+  body { background: white; color: black; }
+  header, nav, .simu-toolbar, #pipContainer, .actions-bar { display: none !important; }
+  .card { border: 1px solid #ccc; background: white; color: black; box-shadow: none; }
+  .card h2 { color: black; border-bottom: 1px solid #ccc; }
+  input, textarea, select { border: 1px solid #aaa !important; background: white !important; color: black !important; }
+}

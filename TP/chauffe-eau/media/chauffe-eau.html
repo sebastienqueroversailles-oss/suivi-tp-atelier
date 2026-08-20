@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banc d'Essai Virtuel - Chauffe-Eau Électrique 2000W</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --cold-water: #3498db;
+            --hot-water: #e74c3c;
+            --electricity: #f1c40f;
+            --bg-panel: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .top-layout {
+            display: flex;
+            gap: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        /* Panneau de Contrôle */
+        .control-panel {
+            flex: 1;
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .panel-section {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .panel-section h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg-panel);
+            padding-bottom: 5px;
+            font-size: 15px;
+        }
+
+        /* Contacteur J/N */
+        .contactor {
+            width: 75px;
+            background: #dcdde1;
+            border: 2px solid #7f8c8d;
+            border-radius: 5px;
+            margin: 5px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 0;
+        }
+        .contactor-label {
+            font-size: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        .slider-switch {
+            width: 22px;
+            height: 66px;
+            background: #b2bec3;
+            border-radius: 4px;
+            position: relative;
+            margin: 8px 0;
+            border: 1px solid #636e72;
+        }
+        .switch-handle {
+            width: 18px;
+            height: 18px;
+            background: #e17055;
+            border: 2px solid #d63031;
+            border-radius: 3px;
+            position: absolute;
+            left: 1px;
+            cursor: pointer;
+            transition: top 0.2s;
+        }
+        .pos-forced { top: 2px; }
+        .pos-auto { top: 23px; }
+        .pos-off { top: 44px; }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-toggle { background: #95a5a6; color: white; }
+        .btn-toggle.active { background: #2ecc71; }
+        .btn-pulse { background: #e67e22; color: white; }
+
+        /* Zone d'animation */
+        .simulation-view {
+            flex: 2;
+            position: relative;
+            min-height: 530px;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fafafa;
+        }
+
+        /* Caméra & Zooms CSS */
+        #stage {
+            transition: transform 0.8s ease-in-out;
+            transform-origin: 300px 265px;
+        }
+        .zoom-tap #stage { transform-origin: 170px 420px; transform: scale(2.2); }
+        .zoom-leak #stage { transform-origin: 170px 480px; transform: scale(2.5); }
+        .zoom-heat #stage { transform-origin: 300px 325px; transform: scale(2.2); }
+
+        .water-flow {
+            stroke-dasharray: 8;
+            animation: flow 1s linear infinite;
+            display: none;
+        }
+        @keyframes flow { to { stroke-dashoffset: -16; } }
+
+        .resistance-glow {
+            fill: #bdc3c7;
+            transition: fill 0.5s;
+        }
+        .resistance-glow.active {
+            fill: #ff4757;
+            filter: drop-shadow(0px 0px 8px #ff4757);
+        }
+
+        /* Particules de bulles */
+        .bubble {
+            fill: rgba(255, 255, 255, 0.4);
+            stroke: rgba(255, 255, 255, 0.7);
+            stroke-width: 0.5;
+            opacity: 0;
+            transform-box: fill-box;
+        }
+        .active-heating .bubble { animation: bubbleUp 1.2s infinite linear; }
+        @keyframes bubbleUp {
+            0% { transform: translateY(0) scale(0.3); opacity: 0; }
+            15% { opacity: 0.9; }
+            90% { opacity: 0.9; }
+            100% { transform: translateY(-100px) translateX(var(--wobble, 0px)) scale(1.2); opacity: 0; }
+        }
+        .b1 { animation-delay: 0.0s; --wobble: -5px; }
+        .b2 { animation-delay: 0.2s; --wobble: 4px; }
+        .b3 { animation-delay: 0.4s; --wobble: -3px; }
+        .b4 { animation-delay: 0.6s; --wobble: 6px; }
+        .b5 { animation-delay: 0.8s; --wobble: -4px; }
+
+        .water-drop { fill: var(--cold-water); opacity: 0; }
+        .water-drop.dripping { animation: drip 0.5s linear infinite; }
+        @keyframes drip {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(40px); opacity: 0; }
+        }
+
+        /* Section Graphique Basse */
+        .graph-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .graph-legends {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        canvas {
+            background: #2f3640;
+            border-radius: 5px;
+            width: 100%;
+            height: 180px;
+        }
+
+        /* Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            background: #7f8c8d;
+        }
+        .badge-on { background: #2ecc71; }
+        .badge-off { background: #e74c3c; }
+    </style>
+</head>
+<body>
+
+    <h1>Moniteur de Performance - Chauffe-Eau Électrique</h1>
+    <div class="subtitle">Analyse télémétrique en temps réel et instrumentation physique (2000 W)</div>
+
+    <div class="main-container">
+        
+        <div class="top-layout">
+            
+            <div class="control-panel">
+                <div class="panel-section">
+                    <h3>Contacteur Heures Creuses</h3>
+                    <div style="display:flex; align-items:center; justify-content:space-around;">
+                        <div style="font-size:11px; color:#555;">
+                            <div><strong>I</strong> : Forcé</div>
+                            <div><strong>AUTO</strong> : Asservi</div>
+                            <div><strong>0</strong> : Arrêt</div>
+                        </div>
+                        <div class="contactor">
+                            <span class="contactor-label">HP/HC</span>
+                            <div class="slider-switch" onclick="cycleContactor()">
+                                <div class="switch-handle pos-auto" id="switchHandle"></div>
+                            </div>
+                            <span class="contactor-label" id="contactorStateLabel">AUTO</span>
+                        </div>
+                    </div>
+                    <div style="margin-top:8px; text-align:center;">
+                        Réseau : <button id="btnTarif" class="btn btn-toggle" onclick="toggleTarif()" style="display:inline; width:auto; padding:4px 8px; font-size:12px;">Heures Pleines</button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Hydraulique</h3>
+                    <button id="btnPuisage" class="btn btn-toggle" onclick="togglePuisage()">Ouvrir le robinet</button>
+                </div>
+
+                <div class="panel-section">
+                    <h3>Sécurité</h3>
+                    <button class="btn btn-pulse" onmousedown="forceSurpression(true)" onmouseup="forceSurpression(false)" ontouchstart="forceSurpression(true)" ontouchend="forceSurpression(false)">Forcer la Surpression</button>
+                </div>
+
+                <div class="panel-section" style="font-size: 12px; display:flex; flex-direction:column; gap:5px;">
+                    <div><strong>Résistance :</strong> <span id="resStatus" class="status-badge badge-off">ÉTEINTE</span></div>
+                    <div><strong>Puissance nominale :</strong> 2000 W</div>
+                </div>
+            </div>
+
+            <div class="simulation-view" id="simView">
+                <svg viewBox="0 0 600 530">
+                    <defs>
+                        <linearGradient id="tankGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#dfe6e9" />
+                            <stop offset="30%" stop-color="#ffffff" />
+                            <stop offset="100%" stop-color="#b2bec3" />
+                        </linearGradient>
+                        <linearGradient id="waterGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                            <stop id="waterColdStop" offset="0%" stop-color="#3498db" stop-opacity="0.8"/>
+                            <stop id="waterHotStop" offset="100%" stop-color="#e74c3c" stop-opacity="0.8"/>
+                        </linearGradient>
+                    </defs>
+
+                    <g id="stage">
+                        <path d="M 50 480 L 170 480 L 170 410" fill="none" stroke="#3498db" stroke-width="10" stroke-linecap="round"/>
+                        <path id="flowCold1" d="M 50 480 L 170 480 L 170 410" fill="none" stroke="#fff" stroke-width="4" class="water-flow"/>
+
+                        <rect x="145" y="380" width="50" height="40" fill="#bdc3c7" stroke="#7f8c8d" stroke-width="2" rx="3"/>
+                        <text x="100" y="372" font-size="11" font-weight="bold" fill="#7f8c8d">Groupe Sécu.</text>
+                        <path d="M 170 420 L 170 450" fill="none" stroke="#7f8c8d" stroke-width="8"/>
+                        <path d="M 160 450 L 180 450 L 175 470 L 165 470 Z" fill="#7f8c8d"/>
+                        <circle id="drop1" cx="170" cy="452" r="3" class="water-drop" />
+                        <circle id="drop2" cx="170" cy="452" r="3" class="water-drop" />
+
+                        <path d="M 185 395 L 250 395 L 250 350" fill="none" stroke="#3498db" stroke-width="10"/>
+                        <path id="flowCold2" d="M 185 395 L 250 395 L 250 350" fill="none" stroke="#fff" stroke-width="4" class="water-flow"/>
+
+                        <path d="M 350 70 L 350 40 L 520 40 L 520 180" fill="none" stroke="#e74c3c" stroke-width="10" stroke-linecap="round"/>
+                        <path id="flowHot" d="M 350 70 L 350 40 L 520 40 L 520 180" fill="none" stroke="#fff" stroke-width="4" class="water-flow"/>
+
+                        <rect x="200" y="60" width="200" height="300" fill="url(#tankGrad)" stroke="#7f8c8d" stroke-width="3" rx="15"/>
+                        <rect x="210" y="70" width="180" height="260" fill="url(#waterGrad)" rx="5" opacity="0.85"/>
+                        <path d="M 350 350 L 350 75" fill="none" stroke="#e74c3c" stroke-width="4" opacity="0.6"/>
+                        <path d="M 250 350 L 250 320" fill="none" stroke="#3498db" stroke-width="6"/>
+
+                        <g id="heatingGroup">
+                            <path id="resistance" d="M 280 345 L 280 260 L 295 260 L 295 345 L 305 345 L 305 270 L 320 270 L 320 345" fill="none" stroke-width="8" stroke-linecap="round" class="resistance-glow"/>
+                            <g id="bubblesGroup" style="display: none;">
+                                <circle cx="280" cy="320" r="2.5" class="bubble b1" />
+                                <circle cx="285" cy="275" r="3.5" class="bubble b2" />
+                                <circle cx="295" cy="300" r="2.0" class="bubble b3" />
+                                <circle cx="305" cy="285" r="4.0" class="bubble b4" />
+                                <circle cx="318" cy="310" r="2.5" class="bubble b5" />
+                            </g>
+                        </g>
+                        <text x="272" y="362" font-size="11" font-weight="bold" fill="#2c3e50">Résistance</text>
+
+                        <g transform="translate(230, 20)">
+                            <rect x="0" y="0" width="65" height="30" fill="#2d3436" rx="4"/>
+                            <text x="32" y="18" fill="#f1c40f" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" id="svgVolt">0 V</text>
+                            <text x="32" y="-4" fill="#2c3e50" font-size="9" font-weight="bold" text-anchor="middle">Voltmètre</text>
+
+                            <rect x="75" y="0" width="65" height="30" fill="#2d3436" rx="4"/>
+                            <text x="107" y="18" fill="#2ecc71" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" id="svgAmp">0.0 A</text>
+                            <text x="107" y="-4" fill="#2c3e50" font-size="9" font-weight="bold" text-anchor="middle">Ampèremètre</text>
+                        </g>
+
+                        <g transform="translate(430, 240)">
+                            <rect x="0" y="0" width="45" height="110" fill="#34495e" rx="5"/>
+                            <rect x="17" y="10" width="10" height="70" fill="#222" rx="3"/>
+                            <rect id="thermometerBar" x="19" y="80" width="6" height="0" fill="#e74c3c" rx="2"/>
+                            <text x="22" y="98" font-family="monospace" font-size="11" fill="#2ecc71" font-weight="bold" text-anchor="middle" id="txtTemp">20°C</text>
+                            <text x="22" y="-8" font-size="10" font-weight="bold" fill="#2c3e50" text-anchor="middle">Temp.</text>
+                        </g>
+
+                        <g transform="translate(450, 410)">
+                            <circle cx="0" cy="0" r="32" fill="white" stroke="#2c3e50" stroke-width="2.5"/>
+                            <path d="M -22 8 A 23 23 0 0 1 8 -22" fill="none" stroke="#2ecc71" stroke-width="3"/>
+                            <path d="M 8 -22 A 23 23 0 0 1 22 8" fill="none" stroke="#e74c3c" stroke-width="3"/>
+                            <line id="manoNeedle" x1="0" y1="0" x2="0" y2="-25" stroke="#2c3e50" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90)"/>
+                            <circle cx="0" cy="0" r="3.5" fill="#7f8c8d"/>
+                            <text x="0" y="18" font-size="9" font-weight="bold" fill="#333" text-anchor="middle" id="txtPres">3.0 bar</text>
+                            <text x="0" y="-38" font-size="10" font-weight="bold" fill="#2c3e50" text-anchor="middle">Pression</text>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <div class="graph-container">
+            <div class="graph-header">
+                <span>Évolution Temporelle des Paramètres Thermohydrauliques</span>
+                <div class="graph-legends">
+                    <div class="legend-item"><span style="width:12px;height:12px;background:#e74c3c;display:inline-block;border-radius:2px;"></span> Température (°C)</div>
+                    <div class="legend-item"><span style="width:12px;height:12px;background:#3498db;display:inline-block;border-radius:2px;"></span> Pression (bar)</div>
+                </div>
+            </div>
+            <canvas id="graphCanvas" width="1000" height="180"></canvas>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONSTANTES & ETATS ---
+        const contactorStates = ['forced', 'auto', 'off'];
+        let contactorIdx = 1; 
+        let isOffPeak = false; 
+        let isDrawing = false; 
+        let forcePressureAnomaly = false; 
+        let hasZoomedDrip = false; 
+        let lastResistanceActive = false;
+
+        let temperature = 55.0; 
+        let pressure = 3.0;     
+        let resistanceActive = false;
+        let zoomTimeout;
+
+        // Historique des données pour le graphique (Max 150 points pour le défilement)
+        let dataHistory = [];
+        const maxDataPoints = 150;
+
+        // --- DOM ---
+        const simView = document.getElementById('simView');
+        const switchHandle = document.getElementById('switchHandle');
+        const contactorStateLabel = document.getElementById('contactorStateLabel');
+        const btnTarif = document.getElementById('btnTarif');
+        const btnPuisage = document.getElementById('btnPuisage');
+        const resStatus = document.getElementById('resStatus');
+        const bubblesGroup = document.getElementById('bubblesGroup');
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        const flowCold1 = document.getElementById('flowCold1');
+        const flowCold2 = document.getElementById('flowCold2');
+        const flowHot = document.getElementById('flowHot');
+        const resistance = document.getElementById('resistance');
+        const thermometerBar = document.getElementById('thermometerBar');
+        const txtTemp = document.getElementById('txtTemp');
+        const manoNeedle = document.getElementById('manoNeedle');
+        const txtPres = document.getElementById('txtPres');
+        const drop1 = document.getElementById('drop1');
+        const drop2 = document.getElementById('drop2');
+        const waterColdStop = document.getElementById('waterColdStop');
+        const waterHotStop = document.getElementById('waterHotStop');
+        const svgVolt = document.getElementById('svgVolt');
+        const svgAmp = document.getElementById('svgAmp');
+
+        function applyDynamicZoom(zoomClass) {
+            simView.classList.remove('zoom-tap', 'zoom-leak', 'zoom-heat');
+            clearTimeout(zoomTimeout);
+            simView.classList.add(zoomClass);
+            zoomTimeout = setTimeout(() => { simView.classList.remove(zoomClass); }, 2500);
+        }
+
+        // --- GESTION INTERACTIVE ---
+        function cycleContactor() {
+            contactorIdx = (contactorIdx + 1) % 3;
+            let state = contactorStates[contactorIdx];
+            switchHandle.className = "switch-handle";
+            if(state === 'forced') { switchHandle.classList.add('pos-forced'); contactorStateLabel.innerText = "FORCÉ (I)"; }
+            else if(state === 'auto') { switchHandle.classList.add('pos-auto'); contactorStateLabel.innerText = "AUTO"; }
+            else { switchHandle.classList.add('pos-off'); contactorStateLabel.innerText = "ARRÊT (0)"; }
+            updateSystem();
+        }
+
+        function toggleTarif() {
+            isOffPeak = !isOffPeak;
+            btnTarif.innerText = isOffPeak ? "Heures Creuses" : "Heures Pleines";
+            if(isOffPeak) btnTarif.classList.add('active'); else btnTarif.classList.remove('active');
+            updateSystem();
+        }
+
+        function togglePuisage() {
+            isDrawing = !isDrawing;
+            btnPuisage.innerText = isDrawing ? "Fermer le Robinet" : "Ouvrir le robinet";
+            if(isDrawing) btnPuisage.classList.add('active'); else btnPuisage.classList.remove('active');
+            
+            flowCold1.style.display = isDrawing ? 'block' : 'none';
+            flowCold2.style.display = isDrawing ? 'block' : 'none';
+            flowHot.style.display = isDrawing ? 'block' : 'none';
+            
+            if(isDrawing) applyDynamicZoom('zoom-tap');
+        }
+
+        function forceSurpression(isHolding) { forcePressureAnomaly = isHolding; }
+
+        function updateSystem() {
+            let mode = contactorStates[contactorIdx];
+            
+            if (mode === 'forced' && temperature < 65) { resistanceActive = true; }
+            else if (mode === 'auto' && isOffPeak && temperature < 65) { resistanceActive = true; }
+            else { resistanceActive = false; }
+
+            if (resistanceActive && !lastResistanceActive) { applyDynamicZoom('zoom-heat'); }
+            lastResistanceActive = resistanceActive;
+
+            if(resistanceActive) {
+                resistance.classList.add('active');
+                bubblesGroup.style.display = 'block';
+                simView.classList.add('active-heating');
+                resStatus.innerText = "EN CHAUFFE";
+                resStatus.className = "status-badge badge-on";
+                
+                // Métrologie Electrique Loi d'Ohm : P=2000W, U=230V -> I = 2000/230 = 8.7A
+                svgVolt.innerText = "230 V";
+                svgAmp.innerText = "8.7 A";
+            } else {
+                resistance.classList.remove('active');
+                bubblesGroup.style.display = 'none';
+                simView.classList.remove('active-heating');
+                resStatus.innerText = "ÉTEINTE";
+                resStatus.className = "status-badge badge-off";
+                
+                // Circuit ouvert : pas de tension aux bornes de la charge, intensité nulle
+                svgVolt.innerText = "0 V";
+                svgAmp.innerText = "0.0 A";
+            }
+        }
+
+        // --- MOTEUR DE DESSIN DU GRAPHIQUE (CANVAS) ---
+        function drawGraph() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Lignes de fond (Grille)
+            ctx.strokeStyle = "rgba(255,255,255,0.07)";
+            ctx.lineWidth = 1;
+            for(let i = 1; i < 4; i++) {
+                let y = (canvas.height / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            if (dataHistory.length === 0) return;
+
+            let stepX = canvas.width / (maxDataPoints - 1);
+
+            // 1. Courbe de Température (Axe gauche virtuel : 0 à 80 °C)
+            ctx.beginPath();
+            ctx.strokeStyle = "#e74c3c";
+            ctx.lineWidth = 2.5;
+            for(let i = 0; i < dataHistory.length; i++) {
+                let normT = dataHistory[i].t / 80; // Échelle max 80°C
+                let x = i * stepX;
+                let y = canvas.height - (normT * canvas.height);
+                if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // 2. Courbe de Pression (Axe droit virtuel : 0 à 8 bar)
+            ctx.beginPath();
+            ctx.strokeStyle = "#3498db";
+            ctx.lineWidth = 2.5;
+            for(let i = 0; i < dataHistory.length; i++) {
+                let normP = dataHistory[i].p / 8; // Échelle max 8 bar
+                let x = i * stepX;
+                let y = canvas.height - (normP * canvas.height);
+                if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // --- BOUCLE TEMPS RÉEL (100ms) ---
+        setInterval(() => {
+            // Physique thermique
+            if (resistanceActive) {
+                temperature += 0.08; 
+                if(temperature >= 65) temperature = 65; 
+            }
+            if (isDrawing) {
+                temperature -= 0.25; 
+                if(temperature < 15) temperature = 15;
+            } else if (!resistanceActive) {
+                temperature -= 0.003;
+            }
+
+            // Physique barométrique
+            if (isDrawing) {
+                pressure -= 0.15;
+                if(pressure < 2.5) pressure = 2.5;
+            } else {
+                if (resistanceActive) { pressure += 0.025; } 
+                else {
+                    if(pressure > 3.0) pressure -= 0.01;
+                    if(pressure < 3.0) pressure += 0.01;
+                }
+            }
+
+            if (forcePressureAnomaly) { pressure += 0.15; }
+
+            // Groupe de sécurité déclenchement à 7 bars
+            if (pressure >= 7.0) {
+                pressure = 7.0; 
+                drop1.classList.add('dripping');
+                setTimeout(() => { drop2.classList.add('dripping'); }, 250);
+
+                if (!hasZoomedDrip) { applyDynamicZoom('zoom-leak'); hasZoomedDrip = true; }
+            } else {
+                drop1.classList.remove('dripping');
+                drop2.classList.remove('dripping');
+                if (pressure < 6.5) hasZoomedDrip = false; 
+            }
+
+            // Mise à jour des jauges classiques
+            txtTemp.innerText = temperature.toFixed(1) + "°C";
+            let tempHeight = ((temperature - 15) / (65 - 15)) * 70;
+            if(tempHeight < 0) tempHeight = 0; if(tempHeight > 70) tempHeight = 70;
+            thermometerBar.setAttribute('y', 80 - tempHeight);
+            thermometerBar.setAttribute('height', tempHeight);
+
+            let redRatio = (temperature - 15) / 50; let blueRatio = 1 - redRatio;
+            waterHotStop.setAttribute('stop-color', `rgb(${Math.floor(150 + redRatio*105)}, ${Math.floor(50*blueRatio)}, ${Math.floor(50*blueRatio)})`);
+            waterColdStop.setAttribute('stop-color', `rgb(${Math.floor(52*blueRatio)}, 152, 219)`);
+
+            txtPres.innerText = pressure.toFixed(1) + " bar";
+            let angle = -140 + (pressure * 35);
+            if(angle > 140) angle = 140;
+            manoNeedle.setAttribute('transform', `rotate(${angle})`);
+
+            // Enregistrement des données dans l'historique
+            dataHistory.push({ t: temperature, p: pressure });
+            if (dataHistory.length > maxDataPoints) {
+                dataHistory.shift(); // Supprime le plus vieux point pour faire défiler
+            }
+
+            // Rendu graphique
+            drawGraph();
+            updateSystem();
+        }, 100);
+
+        // Ajuster la résolution interne du canvas
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        updateSystem();
+    </script>
+</body>
+</html>

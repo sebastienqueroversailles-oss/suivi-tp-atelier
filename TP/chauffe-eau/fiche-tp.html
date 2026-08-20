@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TP Chauffe-eau - Fiche Élève</title>
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    .tp-table-container {
+      overflow-x: auto;
+      margin: 15px 0;
+    }
+    .tp-measure-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+    }
+    .tp-measure-table th {
+      background: #0284c7;
+      color: #ffffff;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.9rem;
+    }
+    .tp-measure-table td {
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+    }
+    .tp-measure-table input {
+      width: 80px;
+      padding: 6px;
+      text-align: center;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .btn-action-table {
+      background: none;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    .simu-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    .btn-simu {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+    }
+    .btn-add { background: #475569; }
+    .btn-play { background: #22c55e; font-size: 1rem; }
+    .btn-pres { background: #0284c7; font-size: 0.95rem; text-decoration: none; display: inline-block; }
+
+    /* Grille de compétences 4 niveaux */
+    .competence-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    .competence-table th, .competence-table td {
+      border: 1px solid #334155;
+      padding: 8px;
+      font-size: 0.85rem;
+    }
+    .competence-table th {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+    .badge-comp {
+      background: #0284c7;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.75rem;
+    }
+
+    /* Fenêtre PiP */
+    #pipContainer {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 520px;
+      height: 400px;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 9999;
+      overflow: hidden;
+    }
+    #pipHeader {
+      background: #1e293b;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      color: #38bdf8;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    #pipFrame {
+      width: 100%;
+      height: calc(100% - 37px);
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fiche TP : Le Chauffe-eau Électrique</h1>
+    <nav>
+      <a href="../../index.html">Accueil</a>
+      <a href="index.html">Cours</a>
+      <a href="fiche-tp.html" class="active">Fiche TP</a>
+      <a href="evaluation.html">Évaluation</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Identification Élève -->
+    <section class="card">
+      <h2>👤 Informations élève</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="nom">Nom :</label>
+          <input type="text" id="nom" name="nom" required>
+        </div>
+        <div class="form-group">
+          <label for="prenom">Prénom :</label>
+          <input type="text" id="prenom" name="prenom" required>
+        </div>
+        <div class="form-group">
+          <label for="classe">Classe :</label>
+          <input type="text" id="classe" name="classe" value="CAP IS">
+        </div>
+        <div class="form-group">
+          <label for="date-tp">Date :</label>
+          <input type="date" id="date-tp" name="date-tp">
+        </div>
+      </div>
+      <div style="margin-top: 15px;">
+        <button type="button" class="btn-simu btn-pres" onclick="ouvrirPiP('media/chauffe-eau.html', 'Présentation du chauffe-eau')">
+          📹 Lancer la vidéo / présentation (PiP)
+        </button>
+      </div>
+    </section>
+
+    <!-- 1. Synthèse du Fonctionnement -->
+    <section class="card">
+      <h2>1. Synthèse du fonctionnement</h2>
+      <p>Le chauffe-eau électrique à accumulation repose sur trois principes majeurs :</p>
+      <ul>
+        <li><strong>La stratification :</strong> l'eau froide reste en bas, l'eau chaude monte en haut de la cuve.</li>
+        <li><strong>La transformation énergétique :</strong> la résistance convertit l'électricité en chaleur.</li>
+        <li><strong>La sécurité hydraulique :</strong> le groupe de sécurité limite la pression à 7 bars.</li>
+      </ul>
+    </section>
+
+    <form id="form-tp-chauffe-eau">
+      <!-- 2. Exercices Technologiques -->
+      <section class="card">
+        <h2>2. Exercices technologiques <span class="badge-comp">C1.2</span></h2>
+        
+        <h3>Exercice 2.1 : Identification des composants</h3>
+        <table class="eval-table">
+          <thead>
+            <tr>
+              <th>Nom du composant</th>
+              <th>Fonction principale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Canne d'eau chaude</strong></td>
+              <td>Prélève l'eau en haut de la cuve là où elle est la plus chaude.</td>
+            </tr>
+            <tr>
+              <td><strong>Brise-jet d'eau froide</strong></td>
+              <td><input type="text" class="input-text" name="fonc-brise-jet" placeholder="Saisir la fonction..." required></td>
+            </tr>
+            <tr>
+              <td><strong>Résistance électrique</strong></td>
+              <td><input type="text" class="input-text" name="fonc-resistance" placeholder="Saisir la fonction..." required></td>
+            </tr>
+            <tr>
+              <td><strong>Thermostat</strong></td>
+              <td><input type="text" class="input-text" name="fonc-thermostat" placeholder="Saisir la fonction..." required></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Exercice 2.2 : Zoom sur le groupe de sécurité</h3>
+        <div class="form-group">
+          <label for="role-soupape"><strong>La soupape de sécurité (7 bars) :</strong></label>
+          <textarea id="role-soupape" name="role-soupape" rows="2" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="role-clapet"><strong>Le clapet anti-retour :</strong></label>
+          <textarea id="role-clapet" name="role-clapet" rows="2" required></textarea>
+        </div>
+      </section>
+
+      <!-- 3. Exercices de Calculs -->
+      <section class="card">
+        <h2>3. Calculs professionnels <span class="badge-comp">C3.2</span></h2>
+        
+        <div class="info-box">
+          <p><strong>Données :</strong> $V = 150\text{ L}$ | $P = 2\ 000\text{ W}$ | $U = 230\text{ V}$</p>
+        </div>
+
+        <div class="form-group">
+          <label for="calc-i"><strong>Intensité $I$ (en Ampères) :</strong></label>
+          <input type="text" id="calc-i" name="calc-i" placeholder="Ex : I = P / U = ..." required>
+        </div>
+        <div class="form-group">
+          <label for="temps-chauffe"><strong>Temps de chauffe estimé :</strong></label>
+          <input type="text" id="temps-chauffe" name="temps-chauffe" placeholder="Ex : 4 h 20 min" required>
+        </div>
+      </section>
+
+      <!-- 4. Relevé des mesures -->
+      <section class="card">
+        <h2>4. Tableau de relevé des mesures <span class="badge-comp">C3.1</span></h2>
+        <div class="tp-table-container">
+          <table id="tableauTP" class="tp-measure-table">
+            <thead>
+              <tr>
+                <th>⏱️ Temps (s)</th>
+                <th>🌡️ Température (°C)</th>
+                <th>⚡ Tension (V)</th>
+                <th>🔌 Intensité (A)</th>
+                <th>💧 Pression (bar)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="number" class="t-time" value="0"></td>
+                <td><input type="number" class="t-temp" value="15.0" step="0.1"></td>
+                <td><input type="number" class="t-volt" value="230"></td>
+                <td><input type="number" class="t-amp" value="8.7" step="0.1"></td>
+                <td><input type="number" class="t-pres" value="3.0" step="0.1"></td>
+                <td><button type="button" class="btn-action-table" onclick="supprimerLigne(this)">✖</button></td>
+              </tr>
+              <tr>
+                <td><input type="number" class="t-time" value="300"></td>
+                <td><input type="number" class="t-temp" value="30.0" step="0.1"></td>
+                <td><input type="number" class="t-volt" value="230"></td>
+                <td><input type="number" class="t-amp" value="8.7" step="0.1"></td>
+                <td><input type="number" class="t-pres" value="4.2" step="0.1"></td>
+                <td><button type="button" class="btn-action-table" onclick="supprimerLigne(this)">✖</button></td>
+              </tr>
+              <tr>
+                <td><input type="number" class="t-time" value="600"></td>
+                <td><input type="number" class="t-temp" value="55.0" step="0.1"></td>
+                <td><input type="number" class="t-volt" value="230"></td>
+                <td><input type="number" class="t-amp" value="8.7" step="0.1"></td>
+                <td><input type="number" class="t-pres" value="6.8" step="0.1"></td>
+                <td><button type="button" class="btn-action-table" onclick="supprimerLigne(this)">✖</button></td>
+              </tr>
+              <tr>
+                <td><input type="number" class="t-time" value="900"></td>
+                <td><input type="number" class="t-temp" value="65.0" step="0.1"></td>
+                <td><input type="number" class="t-volt" value="0"></td>
+                <td><input type="number" class="t-amp" value="0.0" step="0.1"></td>
+                <td><input type="number" class="t-pres" value="7.0" step="0.1"></td>
+                <td><button type="button" class="btn-action-table" onclick="supprimerLigne(this)">✖</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="simu-toolbar">
+          <button type="button" class="btn-simu btn-add" onclick="ajouterLigne()">➕ Ajouter une ligne</button>
+          <button type="button" class="btn-simu btn-play" onclick="lancerSimulateurPiP()">▶️ Lancer l'animation avec mes relevés (PiP)</button>
+        </div>
+      </section>
+
+      <!-- 5. Grille de Compétences sur 4 Niveaux -->
+      <section class="card">
+        <h2>📋 Grille d'évaluation des compétences (Enseignant)</h2>
+        <table class="competence-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Compétence évaluée</th>
+              <th style="text-align:center; color:#ef4444;">🔴 Non acquis</th>
+              <th style="text-align:center; color:#f97316;">🟠 En cours</th>
+              <th style="text-align:center; color:#eab308;">🟡 Presque acquis</th>
+              <th style="text-align:center; color:#22c55e;">🟢 Acquis</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge-comp">C1.2</span></td>
+              <td>Identifier le fonctionnement du cumulus et ses organes de sécurité</td>
+              <td style="text-align:center;"><input type="radio" name="eval-c1" value="rouge"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c1" value="orange"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c1" value="jaune"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c1" value="vert"></td>
+            </tr>
+            <tr>
+              <td><span class="badge-comp">C3.1</span></td>
+              <td>Effectuer le relevé des mesures (température, tension, intensité, pression)</td>
+              <td style="text-align:center;"><input type="radio" name="eval-c2" value="rouge"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c2" value="orange"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c2" value="jaune"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c2" value="vert"></td>
+            </tr>
+            <tr>
+              <td><span class="badge-comp">C3.2</span></td>
+              <td>Valider les calculs électriques et thermiques de l'installation</td>
+              <td style="text-align:center;"><input type="radio" name="eval-c3" value="rouge"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c3" value="orange"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c3" value="jaune"></td>
+              <td style="text-align:center;"><input type="radio" name="eval-c3" value="vert"></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Action -->
+      <div class="actions-bar">
+        <button type="submit" class="btn">Enregistrer la fiche</button>
+        <button type="button" class="btn" onclick="window.print()">Imprimer la fiche</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Container PiP Flottant -->
+  <div id="pipContainer">
+    <div id="pipHeader">
+      <span id="pipTitle">🎬 Animation PiP</span>
+      <button type="button" onclick="fermerPiP()" style="background:none; border:none; color:#ef4444; font-weight:bold; cursor:pointer; font-size:1.1rem;">✖</button>
+    </div>
+    <iframe id="pipFrame" src=""></iframe>
+  </div>
+
+  <script src="../../script.js"></script>
+  <script>
+    function ajouterLigne() {
+      const tbody = document.querySelector('#tableauTP tbody');
+      const derniereLigne = tbody.rows[tbody.rows.length - 1];
+      const dernierTemps = derniereLigne ? parseInt(derniereLigne.querySelector('.t-time').value) || 0 : 0;
+      
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="number" class="t-time" value="${dernierTemps + 300}"></td>
+        <td><input type="number" class="t-temp" value="20.0" step="0.1"></td>
+        <td><input type="number" class="t-volt" value="230"></td>
+        <td><input type="number" class="t-amp" value="8.7" step="0.1"></td>
+        <td><input type="number" class="t-pres" value="3.0" step="0.1"></td>
+        <td><button type="button" class="btn-action-table" onclick="supprimerLigne(this)">✖</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function supprimerLigne(btn) {
+      btn.closest('tr').remove();
+    }
+
+    function ouvrirPiP(url, titre) {
+      document.getElementById('pipTitle').innerText = titre;
+      document.getElementById('pipFrame').src = url;
+      document.getElementById('pipContainer').style.display = 'block';
+    }
+
+    function fermerPiP() {
+      document.getElementById('pipFrame').src = '';
+      document.getElementById('pipContainer').style.display = 'none';
+    }
+
+    function lancerSimulateurPiP() {
+      const rows = document.querySelectorAll('#tableauTP tbody tr');
+      let mesures = [];
+
+      rows.forEach(row => {
+        mesures.push({
+          time: parseFloat(row.querySelector('.t-time')?.value) || 0,
+          temp: parseFloat(row.querySelector('.t-temp')?.value) || 0,
+          volt: parseFloat(row.querySelector('.t-volt')?.value) || 0,
+          amp: parseFloat(row.querySelector('.t-amp')?.value) || 0,
+          pres: parseFloat(row.querySelector('.t-pres')?.value) || 0
+        });
+      });
+
+      localStorage.setItem('tp_mesures', JSON.stringify(mesures));
+      ouvrirPiP('media/simulateur-ecs.html', 'Rejeu des mesures TP');
+    }
+
+    // --- Connexion Télécommande Smartphone ---
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const socket = new WebSocket(`${protocol}//${window.location.host}`);
+
+    socket.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.comp && data.valeur) {
+          const targetRadio = document.querySelector(`input[name="${data.comp}"][value="${data.valeur}"]`);
+          if (targetRadio) {
+            targetRadio.checked = true;
+            const tr = targetRadio.closest('tr');
+            if (tr) {
+              tr.style.transition = 'background 0.3s';
+              tr.style.background = '#1e3a8a';
+              setTimeout(() => { tr.style.background = 'transparent'; }, 800);
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Erreur de réception :", e);
+      }
+    };
+  </script>
+</body>
+</html>
